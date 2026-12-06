@@ -131,7 +131,28 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
-
+            const currentLocationBtn = document.getElementById('current-location-btn');
+                if (currentLocationBtn) {
+                    currentLocationBtn.addEventListener('click', () => {
+                        if (!navigator.geolocation) {
+                            alert('このブラウザは位置情報に対応していません');
+                            return;
+                        }
+                        navigator.geolocation.getCurrentPosition(
+                            (pos) => {
+                                const lat = pos.coords.latitude;
+                                const lng = pos.coords.longitude;
+                                currentPosition = { lat, lng };
+                                map.setView([lat, lng], 15);
+                                updatePostLocationDisplay();
+                            },
+                            (err) => {
+                                alert('現在地を取得できませんでした: ' + err.message);
+                            },
+                            { enableHighAccuracy: true, timeout: 10000 }
+                        );
+                    });
+                }
     if (serialConnectBtn) {
         serialConnectBtn.addEventListener('click', async () => {
             if (!('serial' in navigator)) {
