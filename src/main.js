@@ -972,15 +972,26 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 ;
-// 現在地ボタンで現在地へ移動する
+// 現在地ボタンの動作確認用コード
 const currentLocationBtn = document.getElementById('current-location-btn');
 if (currentLocationBtn) {
   currentLocationBtn.addEventListener('click', () => {
     const targetMap = typeof map !== 'undefined' ? map : window.map;
     if (!targetMap) {
-      alert('地図がまだ読み込まれていません');
+      alert('mapが見つかりません（main.jsの変数スコープを確認する必要があります）');
       return;
     }
+
+    targetMap.once('locationfound', (e) => {
+      alert(`現在地を取得できました: ${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)}`);
+    });
+
+    targetMap.once('locationerror', (err) => {
+      alert(`現在地を取得できませんでした: ${err.message}`);
+    });
+
     targetMap.locate({ setView: true, maxZoom: 15 });
   });
+} else {
+  alert('current-location-btn が見つかりません');
 }
