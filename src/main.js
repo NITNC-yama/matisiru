@@ -972,3 +972,15 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 ;
+// 現在地ボタンで現在地へ移動する
+const currentLocationBtn = document.getElementById('current-location-btn');
+if (currentLocationBtn) {
+  currentLocationBtn.addEventListener('click', () => {
+    const targetMap = typeof map !== 'undefined' ? map : window.map;
+    if (!targetMap) {
+      alert('地図がまだ読み込まれていません');
+      return;
+    }
+    targetMap.locate({ setView: true, maxZoom: 15 });
+  });
+}
