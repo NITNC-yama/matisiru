@@ -97,9 +97,9 @@ document.addEventListener('DOMContentLoaded', () => {
             navigator.geolocation.getCurrentPosition(
                 (pos) => {
                     currentPosition = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-                    // ❌ ページ読み込み時に勝手に現在地へジャンプさせないため、setViewをコメントアウトまたは削除する
-                    // map.setView([currentPosition.lat, currentPosition.lng], 15);
-                    updatePostLocationDisplay();
+                    if (typeof updatePostLocationDisplay === 'function') {
+                        updatePostLocationDisplay();
+                    }
                 },
                 (err) => {
                     console.log('現在地取得失敗: ' + err.message);
@@ -108,14 +108,6 @@ document.addEventListener('DOMContentLoaded', () => {
             );
         }
     }
-                    updatePostLocationDisplay();
-                },
-                (err) => {
-                    console.log('現在地取得失敗: ' + err.message);
-                },
-                { enableHighAccuracy: true, timeout: 10000 }
-            );
-    
 
     if (applyNmeaBtn) {
         applyNmeaBtn.addEventListener('click', () => {
@@ -124,35 +116,40 @@ document.addEventListener('DOMContentLoaded', () => {
             if (coords) {
                 currentPosition = coords;
                 map.setView([coords.lat, coords.lng], 16);
-                updatePostLocationDisplay();
+                if (typeof updatePostLocationDisplay === 'function') {
+                    updatePostLocationDisplay();
+                }
                 alert(`NMEA適用完了: 緯度 ${coords.lat.toFixed(5)}, 経度 ${coords.lng.toFixed(5)}`);
             } else {
                 alert('NMEAセンテンスの解析に失敗しました。');
             }
         });
     }
-            const currentLocationBtn = document.getElementById('current-location-btn');
-                if (currentLocationBtn) {
-                    currentLocationBtn.addEventListener('click', () => {
-                        if (!navigator.geolocation) {
-                            alert('このブラウザは位置情報に対応していません');
-                            return;
-                        }
-                        navigator.geolocation.getCurrentPosition(
-                            (pos) => {
-                                const lat = pos.coords.latitude;
-                                const lng = pos.coords.longitude;
-                                currentPosition = { lat, lng };
-                                map.setView([lat, lng], 15);
-                                updatePostLocationDisplay();
-                            },
-                            (err) => {
-                                alert('現在地を取得できませんでした: ' + err.message);
-                            },
-                            { enableHighAccuracy: true, timeout: 10000 }
-                        );
-                    });
-                }
+
+    const currentLocationBtn = document.getElementById('current-location-btn');
+    if (currentLocationBtn) {
+        currentLocationBtn.addEventListener('click', () => {
+            if (!navigator.geolocation) {
+                alert('このブラウザは位置情報に対応していません');
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const lat = pos.coords.latitude;
+                    const lng = pos.coords.longitude;
+                    currentPosition = { lat, lng };
+                    map.setView([lat, lng], 15);
+                    if (typeof updatePostLocationDisplay === 'function') {
+                        updatePostLocationDisplay();
+                    }
+                },
+                (err) => {
+                    alert('現在地を取得できませんでした: ' + err.message);
+                },
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
+        });
+    }
     if (serialConnectBtn) {
         serialConnectBtn.addEventListener('click', async () => {
             if (!('serial' in navigator)) {
@@ -992,27 +989,4 @@ document.addEventListener('DOMContentLoaded', () => {
             alert('スポットを投稿しました！');
         });
     }
-;
-// 現在地ボタンの動作確認用コード
-const currentLocationBtn = document.getElementById('current-location-btn');
-if (currentLocationBtn) {
-  currentLocationBtn.addEventListener('click', () => {
-    const targetMap = typeof map !== 'undefined' ? map : window.map;
-    if (!targetMap) {
-      alert('mapが見つかりません（main.jsの変数スコープを確認する必要があります）');
-      return;
-    }
-
-    targetMap.once('locationfound', (e) => {
-      alert(`現在地を取得できました: ${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)}`);
-    });
-
-    targetMap.once('locationerror', (err) => {
-      alert(`現在地を取得できませんでした: ${err.message}`);
-    });
-
-    targetMap.locate({ setView: true, maxZoom: 15 });
-  });
-} else {
-  alert('current-location-btn が見つかりません');
-}
+});
